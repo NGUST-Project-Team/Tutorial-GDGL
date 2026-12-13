@@ -1,16 +1,22 @@
 ---
+import { href } from '../i18n/config';
+
+const target = href('zh-tw');
+const canonical = new URL(target, Astro.site ?? new URL('https://gdgl.ngust.dev')).toString();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content="0; url=/zh-tw/" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <title>GDGL — 為 GalGame 而生的腳本語言</title>
+  </head>
+  <body>
+    <p><a href={target}>前往繁體中文</a></p>
+    <p><a href={href('en')}>English</a></p>
+  </body>
 </html>

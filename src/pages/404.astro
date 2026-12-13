@@ -1,0 +1,43 @@
+---
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../i18n/config';
+
+const alternates = [
+  { locale: 'zh-tw', href: href('zh-tw'), available: true },
+  { locale: 'en', href: href('en'), available: true },
+] as const;
+---
+
+<BaseLayout
+  locale="zh-tw"
+  title="404 — 找不到頁面"
+  description="你要找的頁面不存在，可能已經移動或刪除。 The page you are looking for does not exist."
+  alternates={[...alternates]}
+  noindex
+  searchable={false}
+>
+  <div class="container-page flex min-h-[60vh] flex-col items-start justify-center py-16">
+    <p class="font-mono text-sm font-semibold tracking-[0.2em] text-accent-strong">ERROR 404</p>
+    <h1 class="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">找不到頁面</h1>
+    <p class="mt-2 text-lg text-muted">Page not found</p>
+    <p class="mt-5 max-w-xl text-sm leading-relaxed text-muted">
+      這個頁面不存在，或內容已經搬家了。你可以回到首頁，或從教學文章重新開始。
+      <br />
+      This page does not exist, or its content has moved. Go back home or start again from the
+      tutorials.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={href('zh-tw')} class="btn btn-primary">
+        繁體中文首頁
+        <Icon name="arrow-right" class="size-4" />
+      </a>
+      <a href={href('en')} class="btn btn-secondary">English home</a>
+      <a href={href('zh-tw', 'search')} class="btn btn-secondary">
+        <Icon name="search" class="size-4" />
+        搜尋 / Search
+      </a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,176 @@
+---
+import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { htmlLang, ogLocale, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import type { AlternateLink } from '../lib/content';
+import { ogImage, site } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  alternates?: AlternateLink[];
+  type?: 'website' | 'article';
+  image?: string;
+  noindex?: boolean;
+  searchable?: boolean;
+  fullTitle?: boolean;
+  publishedTime?: Date;
+  modifiedTime?: Date;
+}
+
+const {
+  locale,
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  alternates = [{ locale, href: `/${locale}/`, available: true }],
+  type = 'website',
+  image = ogImage,
+  noindex = false,
+  searchable = true,
+  fullTitle = false,
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const siteUrl = Astro.site ?? new URL('https://gdgl.ngust.dev');
+const canonical = new URL(canonicalPath, siteUrl);
+const imageUrl = new URL(image, siteUrl);
+const documentTitle = fullTitle ? title : `${title} | ${site.name}`;
+
+const availableAlternates = alternates.filter((alternate) => alternate.available);
+const xDefault = availableAlternates.find((alternate) => alternate.locale === 'zh-tw');
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  alternateName: site.longName,
+  url: new URL(`/${locale}/`, siteUrl).toString(),
+  description,
+  inLanguage: htmlLang[locale],
+  license: 'https://opensource.org/license/mit',
+};
+
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={t('site.keywords')} />
+    <meta name="author" content={site.author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {
+      availableAlternates.map((alternate) => (
+        <link
+          rel="alternate"
+          hreflang={htmlLang[alternate.locale]}
+          href={new URL(alternate.href, siteUrl).toString()}
+        />
+      ))
+    }
+    {
+      xDefault && (
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(xDefault.href, siteUrl).toString()}
+        />
+      )
+    }
+
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} · ${locale === 'zh-tw' ? 'RSS 訂閱' : 'RSS feed'}`}
+      href={new URL(`/${locale}/rss.xml`, siteUrl).toString()}
+    />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {
+      availableAlternates
+        .filter((alternate) => alternate.locale !== locale)
+        .map((alternate) => (
+          <meta property="og:locale:alternate" content={ogLocale[alternate.locale]} />
+        ))
+    }
+    {
+      publishedTime && (
+        <meta property="article:published_time" content={publishedTime.toISOString()} />
+      )
+    }
+    {
+      modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />
+    }
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={documentTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+
+    <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0e18" media="(prefers-color-scheme: dark)" />
+    <meta data-pagefind-filter={`locale:${locale}`} />
+
+    <script type="application/ld+json" set:html={structuredDataJson} />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+
+    <slot name="head" />
+  </head>
+
+  <body class="flex min-h-screen flex-col">
+    <SiteHeader locale={locale} alternates={alternates} />
+
+    <main
+      id="main"
+      class="flex-1"
+      data-pagefind-body={searchable ? 'true' : undefined}
+      data-pagefind-ignore={searchable ? undefined : 'true'}
+    >
+      <slot />
+    </main>
+
+    <SiteFooter locale={locale} />
+
+    <script>
+      import '../scripts/theme';
+      import '../scripts/code-copy';
+      import '../scripts/toc';
+    </script>
+  </body>
+</html>

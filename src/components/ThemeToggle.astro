@@ -1,0 +1,25 @@
+---
+import { useTranslations } from '../i18n/ui';
+import type { Locale } from '../i18n/config';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-dark={t('theme.dark')}
+  data-label-light={t('theme.light')}
+  class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink"
+  aria-label={t('theme.toggle')}
+  title={t('theme.toggle')}
+>
+  <Icon name="moon" class="theme-icon-moon size-4.5" />
+  <Icon name="sun" class="theme-icon-sun size-4.5" />
+</button>

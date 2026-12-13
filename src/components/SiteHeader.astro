@@ -1,0 +1,124 @@
+---
+import { href, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import type { AlternateLink } from '../lib/content';
+import Icon from './Icon.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  locale: Locale;
+  alternates: AlternateLink[];
+  currentPath?: string;
+}
+
+const { locale, alternates, currentPath = Astro.url.pathname } = Astro.props;
+const t = useTranslations(locale);
+
+const navItems = [
+  { label: t('nav.home'), href: href(locale), exact: true },
+  { label: t('nav.software'), href: href(locale, 'software'), exact: false },
+  { label: t('nav.articles'), href: href(locale, 'articles'), exact: false },
+  { label: t('nav.categories'), href: href(locale, 'categories'), exact: false },
+  { label: t('nav.tags'), href: href(locale, 'tags'), exact: false },
+  { label: t('nav.about'), href: href(locale, 'about'), exact: false },
+];
+
+function isActive(item: (typeof navItems)[number]): boolean {
+  return item.exact ? currentPath === item.href : currentPath.startsWith(item.href);
+}
+---
+
+<header class="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-xl">
+  <a
+    href="#main"
+    class="sr-only rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50"
+  >
+    {t('nav.skip')}
+  </a>
+
+  <div class="container-page flex h-16 items-center gap-3">
+    <a href={href(locale)} class="shrink-0 rounded-lg" aria-label={`${t('site.name')} ${t('nav.home')}`}>
+      <Logo />
+    </a>
+
+    <nav class="ml-2 hidden items-center gap-0.5 lg:flex" aria-label={t('nav.menu')}>
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item) ? 'page' : undefined}
+            class:list={[
+              'rounded-full px-3 py-2 text-sm font-medium transition-colors',
+              isActive(item)
+                ? 'bg-accent-soft text-accent-strong'
+                : 'text-muted hover:bg-surface-2 hover:text-ink',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1.5">
+      <a
+        href={href(locale, 'search')}
+        class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink"
+        aria-label={t('nav.search')}
+        title={t('nav.search')}
+      >
+        <Icon name="search" class="size-4.5" />
+      </a>
+
+      <ThemeToggle locale={locale} />
+
+      <div class="hidden sm:block">
+        <LanguageSwitcher locale={locale} alternates={alternates} />
+      </div>
+
+      <details class="nav-panel relative lg:hidden">
+        <summary
+          class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink"
+          aria-label={t('nav.menu')}
+        >
+          <Icon name="menu" class="nav-toggle-icon-open size-5" />
+          <Icon name="close" class="nav-toggle-icon-close size-5" />
+        </summary>
+
+        <div class="absolute right-0 z-50 mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-2 shadow-2xl">
+          <nav class="flex flex-col" aria-label={t('nav.menu')}>
+            {
+              navItems.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={isActive(item) ? 'page' : undefined}
+                  class:list={[
+                    'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                    isActive(item)
+                      ? 'bg-accent-soft text-accent-strong'
+                      : 'text-muted hover:bg-surface-2 hover:text-ink',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+
+          <div class="mt-2 flex items-center justify-between gap-2 border-t border-line px-2 pt-3">
+            <a
+              href={href(locale, 'search')}
+              class="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink"
+            >
+              <Icon name="search" class="size-4" />
+              {t('nav.search')}
+            </a>
+            <LanguageSwitcher locale={locale} alternates={alternates} align="right" />
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

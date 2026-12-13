@@ -1,0 +1,142 @@
+---
+title: Write your first GDGL script
+description: Walk through a minimal, runnable GDGL script line by line — characters, naming, dialogue, comments — and learn the syntax errors you are most likely to hit.
+pubDate: 2026-11-14
+updatedDate: 2026-12-07
+author: NGUST Project Team
+category: usage
+tags: [syntax, script, quickstart, character]
+translationKey: first-script
+locale: en
+draft: false
+featured: true
+software: [gdgl-language, gdgl-runtime]
+order: 3
+---
+
+import Callout from '../../../components/Callout.astro';
+
+This tutorial creates a script with only characters and dialogue, then runs it in a console. By the end you will know the five most basic GDGL statements.
+
+## Create the script
+
+Create `story.gdgl`:
+
+```gdgl
+// Declare characters
+character alice
+character bob
+
+// Set display names
+alice named "Alice"
+bob named "Bob"
+
+// Dialogue
+alice: "Hello, I'm Alice."
+bob: "Hi!"
+alice: "The weather is lovely today."
+```
+
+<Callout type="tip" title="File encoding">
+Save the file as UTF-8. GDGL reads the text as-is, so the wrong encoding turns non-ASCII characters into mojibake. Both LF and CRLF line endings work.
+</Callout>
+
+## Line by line
+
+### 1. Comments
+
+```gdgl
+// This is a single-line comment
+```
+
+Everything after `//` is ignored until the end of the line. A `//` inside a string is not a comment, so `"https://example.com"` is preserved.
+
+### 2. Declare a character
+
+```gdgl
+character alice
+```
+
+`character` is the object type and `alice` is the identifier. Each identifier can be declared only once per script; duplicates throw.
+
+### 3. Set a display name
+
+```gdgl
+alice named "Alice"
+```
+
+`named` assigns the string to the character's `name` property. GDGL does not limit the length, but games usually show it in the dialogue box.
+
+### 4. Dialogue
+
+```gdgl
+alice: "Hello, I'm Alice."
+```
+
+The character identifier is followed by a colon and one or more strings. Multiple strings are joined with spaces:
+
+```gdgl
+alice: "The weather" "is lovely."
+```
+
+The output is `alice: The weather is lovely.`.
+
+## Run it
+
+Create a console project and copy `story.gdgl` to the output directory. `Program.cs`:
+
+```csharp
+using GDGL.CommandSet;
+using GDGL.Runtime;
+
+var interpreter = new Interpreter();
+CommandSet.Register(interpreter.Registry);
+interpreter.LoadFromFile("story.gdgl");
+interpreter.Run();
+```
+
+Add this to the `.csproj`:
+
+```xml
+<ItemGroup>
+  <None Update="story.gdgl" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
+```
+
+Run:
+
+```bash
+dotnet run
+```
+
+Output:
+
+```text
+[character] alice
+[character] bob
+[named] alice = Alice
+[named] bob = Bob
+alice: Hello, I'm Alice.
+bob: Hi!
+alice: The weather is lovely today.
+```
+
+## Common errors
+
+| Error | Cause and fix |
+|---|---|
+| `Identifier 'alice' has already been declared` (Chinese in the current runtime) | The same `character` is declared twice. Rename it or `delete` it first. |
+| `Script parsing failed` | A missing colon, unclosed quote, or missing newline. |
+| Character must be declared first | Using `alice:` or `alice named` before `character alice`. |
+| Mojibake | The file is not UTF-8. Save it as UTF-8. |
+| Nothing is printed | `CommandSet.Register` is missing or the script was not loaded. |
+
+<Callout type="note" title="Keyword case">
+Keywords are case-insensitive: `Character`, `CHARACTER`, and `character` are equivalent. Identifiers and string content keep their case, so `alice` and `Alice` are different characters.
+</Callout>
+
+## Next steps
+
+- [Characters and dialogue](/en/articles/characters-and-dialogue/): properties, multiple strings, deleting characters.
+- [Images and scenes](/en/articles/images-and-scene/): backgrounds, sprites, and the text bar.
+- [Branches and parts](/en/articles/branches-and-parts/): build branching stories with `part`, `to`, and `choose`.

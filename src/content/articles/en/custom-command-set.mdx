@@ -1,0 +1,230 @@
+---
+title: 'Custom command sets: connect GDGL to your game'
+description: Register your own command handlers through CommandRegistry to connect say, choose, load, and other commands to your UI, resource system, and branching flow.
+pubDate: 2026-12-06
+updatedDate: 2026-12-10
+author: NGUST Project Team
+category: advanced
+tags: [registry, extensibility, integration, csharp]
+translationKey: custom-command-set
+locale: en
+draft: false
+featured: false
+software: [gdgl-commandregistry, gdgl-runtime]
+order: 7
+---
+
+import Callout from '../../../components/Callout.astro';
+
+The GDGL runtime depends only on `CommandRegistry`. That means you can replace every command with your own implementation without touching the core. This chapter builds a game-specific command set.
+
+## When to customize
+
+Custom command sets are useful when you want to:
+
+- Show dialogue in a Godot `RichTextLabel` instead of the console.
+- Use the `load` path argument with `ResourceLoader`.
+- Turn `choose` into clickable buttons.
+- Sync voice playback or a typewriter effect with `say`.
+- Connect character properties to a save system.
+
+## Minimal example
+
+```csharp
+using GDGL.CommandRegistry;
+using GDGL.Runtime;
+
+var registry = new CommandRegistry();
+
+registry.Register("character", (_, _) => null);
+registry.Register("part", (_, _) => null);
+
+registry.Register("named", (context, arguments) =>
+{
+    context.Output.WriteLine($"Display name for {arguments[0]} is {arguments[1]}");
+    return null;
+});
+
+registry.RegisterVariadic("say", (context, arguments) =>
+{
+    var speaker = arguments[0];
+    var text = string.Join(" ", arguments.Skip(1));
+    context.Output.WriteLine($"{speaker} says: {text}");
+    return null;
+});
+
+var interpreter = new Interpreter(registry);
+interpreter.LoadFromString("""
+character alice
+alice named "Alice"
+alice: "Hello!"
+""");
+interpreter.Run();
+```
+
+Output:
+
+```text
+Display name for alice is Alice
+alice says: Hello!
+```
+
+## Handler rules
+
+```csharp
+public delegate object? CommandHandler(
+    CommandContext context,
+    IReadOnlyList<object?> arguments
+);
+```
+
+- `arguments` are assembled by the runtime. For `say`, the first argument is the speaker and the rest are dialogue strings.
+- `context.Output` and `context.Input` can be replaced with `StringWriter` and `StringReader` for tests.
+- Returning `null` usually means "the command is done and produced no value".
+- For `choose`, an integer is an option index and `null` means "wait for the host".
+
+<Callout type="warning" title="Do not register twice">
+Calling `CommandSet.Register(registry)` and then registering `say` yourself throws `CommandException` because the name already exists. Pick one approach.
+</Callout>
+
+## A game command set
+
+This example connects commands to an abstract game interface. Replace it with Godot nodes in a real project:
+
+```csharp
+using GDGL.CommandRegistry;
+using GDGL.Runtime;
+
+public interface IGameView
+{
+    void ShowDialogue(string speaker, string text);
+    void LoadBackground(string path);
+    void PlaceBackground(int x, int y);
+    void ShowImage(string name);
+    void HideImage(string name);
+    void ShowChoices(IReadOnlyList<object?> options);
+}
+
+public sealed class GameCommands
+{
+    private readonly IGameView _view;
+
+    public GameCommands(IGameView view)
+    {
+        _view = view;
+    }
+
+    public void Register(CommandRegistry registry)
+    {
+        registry.RegisterVariadic("say", (_, arguments) =>
+        {
+            var speaker = arguments[0]?.ToString() ?? "unknown";
+            var text = string.Join(" ", arguments.Skip(1));
+            _view.ShowDialogue(speaker, text);
+            return null;
+        });
+
+        registry.Register("load", (_, arguments) =>
+        {
+            _view.LoadBackground(arguments[1]?.ToString() ?? "");
+            return null;
+        });
+
+        registry.Register("place", (_, arguments) =>
+        {
+            _view.PlaceBackground((int)arguments[1]!, (int)arguments[2]!);
+            return null;
+        });
+
+        registry.Register("show", (_, arguments) =>
+        {
+            _view.ShowImage(arguments[0]?.ToString() ?? "");
+            return null;
+        });
+
+        registry.Register("hide", (_, arguments) =>
+        {
+            _view.HideImage(arguments[0]?.ToString() ?? "");
+            return null;
+        });
+
+        registry.RegisterVariadic("choose", (_, arguments) =>
+        {
+            _view.ShowChoices(arguments);
+            return null; // wait for UI to call SelectChoice
+        });
+    }
+}
+```
+
+Register it:
+
+```csharp
+var commands = new GameCommands(view);
+commands.Register(interpreter.Registry);
+```
+
+## Waiting for player choices
+
+After `choose` returns `null`, the runtime enters `WaitInput`. From a button handler:
+
+```csharp
+interpreter.SelectChoice(index);
+```
+
+The index is zero-based. If your UI shows 1, 2, 3, subtract one first.
+
+## Error handling
+
+Throw `CommandException` for expected script errors:
+
+```csharp
+registry.Register("load", (_, arguments) =>
+{
+    var path = arguments[1]?.ToString();
+    if (string.IsNullOrWhiteSpace(path))
+    {
+        throw new CommandException("load is missing a resource path");
+    }
+
+    _view.LoadBackground(path);
+    return null;
+});
+```
+
+Unexpected exceptions move the runtime into `Failed`. Catch them at the host level, show an error, and offer a way to reload the script.
+
+## Testing command sets
+
+Because `CommandContext` accepts a reader and writer, tests can avoid the console entirely:
+
+```csharp
+using var output = new StringWriter();
+using var input = new StringReader("0\n");
+
+var interpreter = new Interpreter(
+    registry,
+    output,
+    input
+);
+
+interpreter.LoadFromString(script);
+interpreter.Run();
+
+Console.WriteLine(output.ToString());
+```
+
+This lets you assert output without starting a game engine.
+
+## Design guidance
+
+1. Keep game state outside handlers; handlers should delegate.
+2. Use lowercase command names to match GDGL's standard commands.
+3. Never touch UI from a non-main thread.
+4. For commands that wait, return `null`; do not call `Thread.Sleep`.
+5. Document each command's argument types, because the runtime does not validate them.
+
+## Next steps
+
+- [Godot integration](/en/articles/godot-integration/): replace `IGameView` with Godot nodes.
+- [GDGL CommandRegistry](/en/software/gdgl-commandregistry/): the full API.

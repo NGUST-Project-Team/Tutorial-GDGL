@@ -1,0 +1,58 @@
+---
+import { localeLabels, localeShort, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import type { AlternateLink } from '../lib/content';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  alternates: AlternateLink[];
+  align?: 'left' | 'right';
+}
+
+const { locale, alternates, align = 'right' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<details class="group relative">
+  <summary
+    class="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink"
+    aria-label={t('language.switch')}
+  >
+    <Icon name="globe" class="size-4" />
+    <span>{localeShort[locale]}</span>
+    <Icon name="chevron-down" class="size-3.5 transition-transform group-open:rotate-180" />
+  </summary>
+
+  <div
+    class={`absolute z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-xl ${align === 'right' ? 'right-0' : 'left-0'}`}
+  >
+    <p class="px-2.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted">
+      {t('language.switch')}
+    </p>
+    {
+      alternates.map((alternate) => (
+        <a
+          href={alternate.href}
+          hreflang={alternate.locale}
+          lang={alternate.locale}
+          aria-current={alternate.locale === locale ? 'true' : undefined}
+          title={!alternate.available ? t('language.unavailable') : undefined}
+          class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm text-ink transition-colors hover:bg-surface-2"
+        >
+          <span class="flex items-center gap-2">
+            <span class={alternate.locale === locale ? 'font-semibold' : ''}>
+              {localeLabels[alternate.locale]}
+            </span>
+            {!alternate.available && (
+              <span class="rounded-full bg-surface-2 px-1.5 py-0.5 text-[0.6rem] font-medium text-muted">
+                {t('language.missingShort')}
+              </span>
+            )}
+          </span>
+          {alternate.locale === locale && <Icon name="check" class="size-4 text-accent" />}
+        </a>
+      ))
+    }
+  </div>
+</details>

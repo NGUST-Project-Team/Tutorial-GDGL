@@ -1,0 +1,142 @@
+---
+title: 撰寫第一個 GDGL 腳本
+description: 從角色宣告、命名、對話到註解，逐步拆解一段最小可執行的 GDGL 腳本，並說明常見的語法錯誤。
+pubDate: 2026-11-14
+updatedDate: 2026-12-07
+author: NGUST Project Team
+category: usage
+tags: [syntax, script, quickstart, character]
+translationKey: first-script
+locale: zh-tw
+draft: false
+featured: true
+software: [gdgl-language, gdgl-runtime]
+order: 3
+---
+
+import Callout from '../../../components/Callout.astro';
+
+這個教學會建立一個只有角色與對話的腳本，並用 Console 執行。完成後你會熟悉 GDGL 最基本的五種語句。
+
+## 建立腳本檔案
+
+在專案中建立 `story.gdgl`，內容如下：
+
+```gdgl
+// 宣告角色
+character alice
+character bob
+
+// 設定顯示名稱
+alice named "愛麗絲"
+bob named "小明"
+
+// 對話
+alice: "你好，我是愛麗絲。"
+bob: "你好！"
+alice: "今天的天氣真好。"
+```
+
+<Callout type="tip" title="檔案編碼">
+請以 UTF-8 儲存腳本。GDGL 會直接讀取字串內容，若編碼不正確，中文會變成亂碼。建議使用 LF 或 CRLF 換行，兩者都支援。
+</Callout>
+
+## 逐行拆解
+
+### 1. 註解
+
+```gdgl
+// 這是單行註解
+```
+
+`//` 之後的內容會被忽略，直到行尾。字串中的 `//` 不會被視為註解，例如 `"https://example.com"` 會完整保留。
+
+### 2. 宣告角色
+
+```gdgl
+character alice
+```
+
+`character` 是物件類型，`alice` 是識別字。每個識別字在一個腳本中只能宣告一次，重複宣告會拋出錯誤。
+
+### 3. 設定顯示名稱
+
+```gdgl
+alice named "愛麗絲"
+```
+
+`named` 會把字串指定給角色的 `name` 屬性。GDGL 不會限制名稱長度，但遊戲端通常會把它顯示在對話框上。
+
+### 4. 對話
+
+```gdgl
+alice: "你好，我是愛麗絲。"
+```
+
+角色名稱後面接冒號，再接著一或多個字串。多個字串會以空格串接：
+
+```gdgl
+alice: "今天" "天氣真好。"
+```
+
+實際輸出會是 `alice: 今天 天氣真好。`。
+
+## 用程式執行
+
+建立一個 Console 專案，並確認 `story.gdgl` 會複製到輸出目錄。`Program.cs`：
+
+```csharp
+using GDGL.CommandSet;
+using GDGL.Runtime;
+
+var interpreter = new Interpreter();
+CommandSet.Register(interpreter.Registry);
+interpreter.LoadFromFile("story.gdgl");
+interpreter.Run();
+```
+
+在 `.csproj` 中加入：
+
+```xml
+<ItemGroup>
+  <None Update="story.gdgl" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
+```
+
+執行：
+
+```bash
+dotnet run
+```
+
+輸出：
+
+```text
+[character] alice
+[character] bob
+[named] alice = 愛麗絲
+[named] bob = 小明
+alice: 你好，我是愛麗絲。
+bob: 你好！
+alice: 今天的天氣真好。
+```
+
+## 常見錯誤
+
+| 錯誤 | 原因與修正 |
+|---|---|
+| `識別字 'alice' 已經被宣告過了` | 同一個名稱重複 `character`。改用不同名稱，或先 `delete` 再宣告。 |
+| `腳本語法解析失敗` | 可能是缺少冒號、引號沒閉合，或語句沒有換行。 |
+| `識別字 'alice' 必須先被宣告` | 在 `character alice` 之前就使用 `alice:` 或 `alice named`。 |
+| 中文顯示成亂碼 | 檔案不是 UTF-8。請用 UTF-8 重新存檔。 |
+| 執行了但沒有輸出 | 忘記 `CommandSet.Register`，或腳本沒有被載入。 |
+
+<Callout type="note" title="關鍵字大小寫">
+GDGL 的關鍵字不分大小寫，`Character`、`CHARACTER` 與 `character` 都可以。但識別字與字串內容會保留原始大小寫，`alice` 與 `Alice` 是不同角色。
+</Callout>
+
+## 下一步
+
+- [角色與對話](/zh-tw/articles/characters-and-dialogue/)：屬性、多句對話與刪除角色。
+- [圖片與場景](/zh-tw/articles/images-and-scene/)：加入背景、立繪與文字列控制。
+- [分支與段落](/zh-tw/articles/branches-and-parts/)：用 `part`、`to`、`choose` 建立多路線劇情。

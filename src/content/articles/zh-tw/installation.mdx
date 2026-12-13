@@ -1,0 +1,151 @@
+---
+title: 安裝與設定：建立第一個 GDGL 執行環境
+description: 從 .NET SDK 開始，建立 Console 專案、安裝 GDGL，並執行一段最簡單的腳本。本文也說明套件尚未發布時可用的專案參考做法。
+pubDate: 2026-11-08
+updatedDate: 2026-12-09
+author: NGUST Project Team
+category: installation
+tags: [install, dotnet, nuget, quickstart]
+translationKey: installation
+locale: zh-tw
+draft: false
+featured: true
+software: [gdgl-runtime, gdgl-commandset, gdgl-commandregistry]
+order: 2
+---
+
+import Callout from '../../../components/Callout.astro';
+
+GDGL 是一個 .NET 函式庫，不需要資料庫或服務。只要安裝 .NET SDK，就能在幾分鐘內跑起第一段腳本。
+
+## 環境需求
+
+| 項目 | 需求 |
+|---|---|
+| .NET SDK | 8.0 或 10.0 |
+| 終端機 | 任一可執行 `dotnet` 的環境 |
+| 編輯器 | VS Code、Rider 或 Visual Studio（選用） |
+| Godot | 4.x .NET 版本（僅在引擎整合時需要） |
+
+先確認 SDK 已正確安裝：
+
+```bash
+dotnet --list-sdks
+```
+
+輸出應包含 `8.0.x` 或 `10.0.x`。如果沒有，請先到 [.NET 官方網站](https://dotnet.microsoft.com/download) 安裝。
+
+## 建立 Console 專案
+
+```bash
+dotnet new console -n GdglDemo
+cd GdglDemo
+```
+
+## 安裝 GDGL
+
+GDGL 的套件識別碼是 `GDGL`。若你的環境可以連線到 NuGet：
+
+```bash
+dotnet add package GDGL --version 1.0.0
+```
+
+<Callout type="warning" title="套件尚未發布時">
+如果 NuGet 上還沒有可用的 GDGL 版本，請改用專案參考：先 clone [GDGL 專案](https://github.com/NGUST-Project-Team/GDGL)，然後在 `GdglDemo.csproj` 加入參考。
+
+```bash
+git clone https://github.com/NGUST-Project-Team/GDGL.git
+dotnet add reference ../GDGL/src/GDGL/GDGL.csproj
+```
+
+這樣就能使用最新的原始碼，也適合需要修改核心的開發者。
+</Callout>
+
+## 撰寫 Program.cs
+
+開啟 `Program.cs`，替換成以下內容：
+
+```csharp
+using GDGL.CommandSet;
+using GDGL.Runtime;
+
+var interpreter = new Interpreter();
+CommandSet.Register(interpreter.Registry);
+
+interpreter.LoadFromString("""
+character alice
+alice named "愛麗絲"
+
+part start
+alice: "你好，歡迎來到 GDGL。"
+alice: "這是一段由腳本驅動的對話。"
+
+choose "繼續" to next "結束" to end
+
+part next
+alice: "很高興見到你！"
+
+part end
+alice: "再見。"
+""");
+
+interpreter.Run();
+```
+
+## 執行
+
+```bash
+dotnet run
+```
+
+你應該會看到類似以下的輸出：
+
+```text
+[character] alice
+[named] alice = 愛麗絲
+[part] start
+alice: 你好，歡迎來到 GDGL。
+alice: 這是一段由腳本驅動的對話。
+[choose]
+  1. 繼續
+  2. 結束
+```
+
+內建的 `choose` 會列出選項，但實際讀取的是 **0 起始索引**：輸入 `0` 會跳到「繼續」，輸入 `1` 會跳到「結束」。選項列表的編號從 1 開始顯示，因此請以索引為準；在正式遊戲中建議自行註冊 `choose`，把玩家看到的 1 起始編號轉成 0 起始索引。這個範例使用的是內建的 `CommandSet`，所以所有輸出都只是文字。
+
+## 專案結構
+
+完成後，專案大致如下：
+
+```text
+GdglDemo/
+├── GdglDemo.csproj
+├── Program.cs
+└── obj/
+```
+
+GDGL 不會自動讀取 `.gdgl` 檔案；你可以把腳本放在專案中的任何位置，再用 `LoadFromFile` 載入，或像範例一樣直接使用字串。若要在多個環境共用腳本，建議建立 `Scripts/` 資料夾，並在輸出時複製到執行目錄。
+
+## 常見問題
+
+### `dotnet` 找不到
+
+確認 SDK 已安裝，且 `dotnet` 在 PATH 中。若使用 IDE，請重新啟動讓環境變數生效。
+
+### 找不到 GDGL 套件
+
+代表套件尚未發布到 NuGet，或版本號不同。改用上面的專案參考即可。
+
+### 指令沒有任何輸出
+
+請確認有呼叫 `CommandSet.Register(interpreter.Registry)`。如果沒有註冊任何指令，Runtime 仍會執行，但未註冊的指令只會輸出警告。
+
+### 腳本解析失敗
+
+檢查是否使用了正確的關鍵字與引號。例如 `place` 使用 `at` 而不是 `to`，字串必須以雙引號包住，且每條語句要以換行結尾。
+
+## 下一步
+
+- [撰寫第一個腳本](/zh-tw/articles/first-script/)：了解每個語句的意義。
+- [角色與對話](/zh-tw/articles/characters-and-dialogue/)：學習角色屬性與多句對話。
+- [自訂指令集](/zh-tw/articles/custom-command-set/)：把文字輸出換成自己的遊戲邏輯。

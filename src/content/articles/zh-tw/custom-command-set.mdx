@@ -1,0 +1,230 @@
+---
+title: 自訂指令集：把 GDGL 接進你的遊戲
+description: 透過 CommandRegistry 註冊自己的指令處理函式，將 say、choose、load 等指令接到遊戲 UI、資源系統與分支流程。
+pubDate: 2026-12-06
+updatedDate: 2026-12-10
+author: NGUST Project Team
+category: advanced
+tags: [registry, extensibility, integration, csharp]
+translationKey: custom-command-set
+locale: zh-tw
+draft: false
+featured: false
+software: [gdgl-commandregistry, gdgl-runtime]
+order: 7
+---
+
+import Callout from '../../../components/Callout.astro';
+
+GDGL 的 Runtime 只依賴 `CommandRegistry`。這代表你不需要修改核心，就能把每個指令換成自己的實作。這一章會建立一組專屬於遊戲的指令集。
+
+## 什麼時候需要自訂
+
+以下情況都適合自訂指令集：
+
+- 想讓對話顯示在 Godot 的 `RichTextLabel`，而不是 Console。
+- 想用 `load` 的路徑參數呼叫 `ResourceLoader`。
+- 想讓 `choose` 產生可點擊的按鈕。
+- 想在 `say` 時同步播放語音或控制打字機效果。
+- 想把角色屬性接到存檔系統。
+
+## 最小可用範例
+
+```csharp
+using GDGL.CommandRegistry;
+using GDGL.Runtime;
+
+var registry = new CommandRegistry();
+
+registry.Register("character", (_, _) => null);
+registry.Register("part", (_, _) => null);
+
+registry.Register("named", (context, arguments) =>
+{
+    context.Output.WriteLine($"角色 {arguments[0]} 的顯示名稱是 {arguments[1]}");
+    return null;
+});
+
+registry.RegisterVariadic("say", (context, arguments) =>
+{
+    var speaker = arguments[0];
+    var text = string.Join(" ", arguments.Skip(1));
+    context.Output.WriteLine($"{speaker} 說：{text}");
+    return null;
+});
+
+var interpreter = new Interpreter(registry);
+interpreter.LoadFromString("""
+character alice
+alice named "愛麗絲"
+alice: "你好！"
+""");
+interpreter.Run();
+```
+
+輸出：
+
+```text
+角色 alice 的顯示名稱是 愛麗絲
+alice 說：你好！
+```
+
+## 處理函式要注意什麼
+
+```csharp
+public delegate object? CommandHandler(
+    CommandContext context,
+    IReadOnlyList<object?> arguments
+);
+```
+
+- `arguments` 的內容由 Runtime 決定。`say` 的第一個參數是角色名稱，其餘是對話字串。
+- `context.Output` 與 `context.Input` 可以替換成 `StringWriter`、`StringReader`，方便測試。
+- 回傳 `null` 通常代表「指令完成，沒有額外結果」。
+- `choose` 的回傳值有特殊意義：整數代表選項索引，`null` 代表等待外部選擇。
+
+<Callout type="warning" title="不要重複註冊">
+若你同時呼叫 `CommandSet.Register(registry)`，又註冊了 `say`，會因為名稱重複而拋出 `CommandException`。請選擇其中一種方式。
+</Callout>
+
+## 建立遊戲指令集
+
+以下範例把指令接到一個抽象的遊戲介面，實際使用時可替換成 Godot 節點：
+
+```csharp
+using GDGL.CommandRegistry;
+using GDGL.Runtime;
+
+public interface IGameView
+{
+    void ShowDialogue(string speaker, string text);
+    void LoadBackground(string path);
+    void PlaceBackground(int x, int y);
+    void ShowImage(string name);
+    void HideImage(string name);
+    void ShowChoices(IReadOnlyList<object?> options);
+}
+
+public sealed class GameCommands
+{
+    private readonly IGameView _view;
+
+    public GameCommands(IGameView view)
+    {
+        _view = view;
+    }
+
+    public void Register(CommandRegistry registry)
+    {
+        registry.RegisterVariadic("say", (_, arguments) =>
+        {
+            var speaker = arguments[0]?.ToString() ?? "unknown";
+            var text = string.Join(" ", arguments.Skip(1));
+            _view.ShowDialogue(speaker, text);
+            return null;
+        });
+
+        registry.Register("load", (_, arguments) =>
+        {
+            _view.LoadBackground(arguments[1]?.ToString() ?? "");
+            return null;
+        });
+
+        registry.Register("place", (_, arguments) =>
+        {
+            _view.PlaceBackground((int)arguments[1]!, (int)arguments[2]!);
+            return null;
+        });
+
+        registry.Register("show", (_, arguments) =>
+        {
+            _view.ShowImage(arguments[0]?.ToString() ?? "");
+            return null;
+        });
+
+        registry.Register("hide", (_, arguments) =>
+        {
+            _view.HideImage(arguments[0]?.ToString() ?? "");
+            return null;
+        });
+
+        registry.RegisterVariadic("choose", (_, arguments) =>
+        {
+            _view.ShowChoices(arguments);
+            return null; // 等待 UI 呼叫 SelectChoice
+        });
+    }
+}
+```
+
+註冊時：
+
+```csharp
+var commands = new GameCommands(view);
+commands.Register(interpreter.Registry);
+```
+
+## 等待玩家選擇
+
+`choose` 回傳 `null` 後，Runtime 進入 `WaitInput`。你可以在按鈕事件中呼叫：
+
+```csharp
+interpreter.SelectChoice(index);
+```
+
+索引必須是 0 起始。若你的 UI 顯示「1、2、3」，記得先減一。
+
+## 錯誤處理
+
+可預期的腳本錯誤應拋出 `CommandException`：
+
+```csharp
+registry.Register("load", (_, arguments) =>
+{
+    var path = arguments[1]?.ToString();
+    if (string.IsNullOrWhiteSpace(path))
+    {
+        throw new CommandException("load 缺少資源路徑");
+    }
+
+    _view.LoadBackground(path);
+    return null;
+});
+```
+
+未預期的例外則會讓 Runtime 進入 `Failed` 狀態。呼叫端應捕捉例外、顯示錯誤訊息，並提供重新載入腳本的方式。
+
+## 測試指令集
+
+因為 `CommandContext` 可以注入 `TextReader` 與 `TextWriter`，你可以完全避開 Console：
+
+```csharp
+using var output = new StringWriter();
+using var input = new StringReader("0\n");
+
+var interpreter = new Interpreter(
+    registry,
+    output,
+    input
+);
+
+interpreter.LoadFromString(script);
+interpreter.Run();
+
+Console.WriteLine(output.ToString());
+```
+
+這讓指令集可以在單元測試中驗證輸出，不需要啟動遊戲引擎。
+
+## 設計建議
+
+1. 把遊戲狀態放在指令集外部，處理函式只負責轉呼叫。
+2. 指令名稱使用小寫，與 GDGL 的標準指令保持一致。
+3. 不要在處理函式中直接操作非主執行緒的 UI。
+4. 若指令需要等待，回傳 `null` 並讓外部繼續，不要用 `Thread.Sleep`。
+5. 為每個指令記錄清楚的參數型別，因為 Runtime 不會幫你驗證。
+
+## 下一步
+
+- [Godot 整合](/zh-tw/articles/godot-integration/)：把 `IGameView` 換成 Godot 節點。
+- [GDGL CommandRegistry](/zh-tw/software/gdgl-commandregistry/)：更完整的 API 說明。
