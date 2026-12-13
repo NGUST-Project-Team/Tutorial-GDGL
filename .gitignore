@@ -22,3 +22,26 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars*
+
+# env（保留範例檔）
+.env*
+!.env.example
+
+# logs
+*.log
+
+# tool caches
+.cache/
+.eslintcache
+
+# OS
+Thumbs.db
+
+# 建置輸出（依 AGENTS.md 匯出到 bin/）
+bin/
+
+.vscode
