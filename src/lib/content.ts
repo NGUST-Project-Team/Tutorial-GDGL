@@ -53,6 +53,13 @@ export function articlesForLocale(articles: Article[], locale: Locale): Article[
   return articles.filter((entry) => entry.data.locale === locale);
 }
 
+/** 依 order 由小到大（由簡單到進階）排序指定語系的文章。 */
+export function orderedArticlesForLocale(articles: Article[], locale: Locale): Article[] {
+  return articlesForLocale(articles, locale)
+    .slice()
+    .sort((a, b) => a.data.order - b.data.order || a.data.pubDate.getTime() - b.data.pubDate.getTime());
+}
+
 export function softwareForLocale(software: Software[], locale: Locale): Software[] {
   return software.filter((entry) => entry.data.locale === locale);
 }
@@ -173,9 +180,7 @@ export function relatedArticles(
 }
 
 export function adjacentArticles(current: Article, articles: Article[]) {
-  const list = articlesForLocale(articles, current.data.locale)
-    .slice()
-    .sort((a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime());
+  const list = orderedArticlesForLocale(articles, current.data.locale);
   const index = list.findIndex((entry) => entry.id === current.id);
   return {
     previous: index > 0 ? list[index - 1] : undefined,

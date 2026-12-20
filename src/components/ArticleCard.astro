@@ -1,6 +1,6 @@
 ---
 import type { Locale } from '../i18n/config';
-import { categoryHref, categoryLabel, tagHref, tagLabel } from '../i18n/taxonomy';
+import { categoryLabel, tagLabel } from '../i18n/taxonomy';
 import { useTranslations } from '../i18n/ui';
 import { articlePath, type Article } from '../lib/content';
 import { formatDate, readingTime } from '../lib/format';
@@ -36,9 +36,9 @@ const tags = data.tags.slice(0, compact ? 2 : 3);
   }
 
   <div class="relative flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted">
-    <a href={categoryHref(locale, data.category)} class="chip">
+    <span class="chip">
       {categoryLabel(locale, data.category)}
-    </a>
+    </span>
     <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, locale)}</time>
     {data.featured && !featured && (
       <span class="inline-flex items-center gap-1 text-accent-strong">
@@ -62,9 +62,9 @@ const tags = data.tags.slice(0, compact ? 2 : 3);
       <ul class="relative mt-4 flex flex-wrap gap-1.5">
         {tags.map((tag) => (
           <li>
-            <a href={tagHref(locale, tag)} class="chip">
+            <span class="chip">
               #{tagLabel(locale, tag)}
-            </a>
+            </span>
           </li>
         ))}
       </ul>

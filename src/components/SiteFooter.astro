@@ -47,10 +47,8 @@ const year = new Date().getFullYear();
           {t('footer.explore')}
         </h2>
         <ul class="mt-3 space-y-2 text-sm">
-          <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale, 'software')}>{t('nav.software')}</a></li>
+          <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale)}>{t('nav.home')}</a></li>
           <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale, 'articles')}>{t('nav.articles')}</a></li>
-          <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale, 'categories')}>{t('nav.categories')}</a></li>
-          <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale, 'tags')}>{t('nav.tags')}</a></li>
           <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale, 'search')}>{t('nav.search')}</a></li>
         </ul>
       </div>
@@ -62,7 +60,6 @@ const year = new Date().getFullYear();
         <ul class="mt-3 space-y-2 text-sm">
           <li><a class="text-ink/85 hover:text-accent-strong" href={site.docs} rel="noopener noreferrer" target="_blank">{t('software.documentation')}</a></li>
           <li><a class="text-ink/85 hover:text-accent-strong" href={`/${locale}/rss.xml`}>{t('footer.rss')}</a></li>
-          <li><a class="text-ink/85 hover:text-accent-strong" href={href(locale, 'about')}>{t('nav.about')}</a></li>
         </ul>
       </div>
 

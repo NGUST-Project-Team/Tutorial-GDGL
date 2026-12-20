@@ -18,11 +18,7 @@ const t = useTranslations(locale);
 
 const navItems = [
   { label: t('nav.home'), href: href(locale), exact: true },
-  { label: t('nav.software'), href: href(locale, 'software'), exact: false },
   { label: t('nav.articles'), href: href(locale, 'articles'), exact: false },
-  { label: t('nav.categories'), href: href(locale, 'categories'), exact: false },
-  { label: t('nav.tags'), href: href(locale, 'tags'), exact: false },
-  { label: t('nav.about'), href: href(locale, 'about'), exact: false },
 ];
 
 function isActive(item: (typeof navItems)[number]): boolean {
