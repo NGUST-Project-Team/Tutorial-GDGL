@@ -4,10 +4,6 @@ export const articleCategories = ['getting-started', 'installation', 'usage', 'a
 
 export type ArticleCategory = (typeof articleCategories)[number];
 
-export const softwareCategories = ['core', 'extension'] as const;
-
-export type SoftwareCategory = (typeof softwareCategories)[number];
-
 type LocalizedText = Record<Locale, string>;
 
 interface CategoryMeta {
@@ -42,23 +38,6 @@ export const articleCategoryMeta: Record<ArticleCategory, CategoryMeta> = {
     description: {
       'zh-tw': '自訂指令集、Godot 整合與延伸應用。',
       en: 'Custom command sets, Godot integration, and extensions.',
-    },
-  },
-};
-
-export const softwareCategoryMeta: Record<SoftwareCategory, CategoryMeta> = {
-  core: {
-    label: { 'zh-tw': '核心模組', en: 'Core module' },
-    description: {
-      'zh-tw': '腳本語言與執行環境的基礎。',
-      en: 'The foundation of the script language and runtime.',
-    },
-  },
-  extension: {
-    label: { 'zh-tw': '擴充模組', en: 'Extension module' },
-    description: {
-      'zh-tw': '銜接 Runtime 與實際遊戲邏輯的指令層。',
-      en: 'The command layer between the runtime and your game.',
     },
   },
 };
@@ -98,22 +77,6 @@ export function categoryLabel(locale: Locale, category: ArticleCategory): string
   return articleCategoryMeta[category].label[locale];
 }
 
-export function categoryDescription(locale: Locale, category: ArticleCategory): string {
-  return articleCategoryMeta[category].description[locale];
-}
-
-export function softwareCategoryLabel(locale: Locale, category: SoftwareCategory): string {
-  return softwareCategoryMeta[category].label[locale];
-}
-
 export function tagLabel(locale: Locale, tag: string): string {
   return tagLabels[tag]?.[locale] ?? tag;
-}
-
-export function categoryHref(locale: Locale, category: ArticleCategory): string {
-  return `/${locale}/categories/${category}/`;
-}
-
-export function tagHref(locale: Locale, tag: string): string {
-  return `/${locale}/tags/${encodeURIComponent(tag)}/`;
 }
