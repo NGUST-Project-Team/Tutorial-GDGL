@@ -12,8 +12,8 @@ locale: zh-tw
 draft: false
 featured: true
 order: 1
-version: 1.0.0
-license: MIT
+version: 0.1.0
+license: Apache-2.0
 platforms:
   - .NET 8
   - .NET 10

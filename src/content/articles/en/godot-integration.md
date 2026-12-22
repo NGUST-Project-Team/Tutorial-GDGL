@@ -22,7 +22,7 @@ GDGL is named after Godot GalGame Language, but the core does not reference Godo
 - A buildable C# project (Godot generates the `.csproj`).
 - A GDGL project reference or assembly.
 
-If GDGL is not published to NuGet yet, keep the repository outside your project and add a project reference:
+In addition to installing the `GDGL` (`v0.1.0`) NuGet package, you can also keep the repository outside your project and add a project reference if you want to build from source:
 
 ```xml
 <ItemGroup>

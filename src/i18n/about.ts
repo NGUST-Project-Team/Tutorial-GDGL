@@ -89,7 +89,7 @@ export const aboutContent: Record<Locale, AboutContent> = {
     ],
     licenseTitle: '授權',
     licenseText:
-      '網站程式碼以 MIT 授權釋出；文章內容以 CC BY 4.0 釋出，轉載時請標示來源。GDGL 專案本身同樣採用 MIT 授權。',
+      '網站程式碼與 GDGL 專案皆以 Apache-2.0 授權釋出；文章內容以 CC BY 4.0 釋出，轉載時請標示來源。',
   },
   en: {
     intro: [
@@ -169,6 +169,6 @@ export const aboutContent: Record<Locale, AboutContent> = {
     ],
     licenseTitle: 'License',
     licenseText:
-      'The site code is released under MIT. Article content is released under CC BY 4.0; please attribute the source when republishing. The GDGL project itself is also MIT licensed.',
+      'Both the site code and the GDGL project are released under the Apache-2.0 license. Article content is released under CC BY 4.0; please attribute the source when republishing.',
   },
 };

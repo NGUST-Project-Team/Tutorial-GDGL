@@ -22,7 +22,7 @@ GDGL 的名稱來自 Godot GalGame Language，但核心並未直接引用 Godot�
 - 一個可建置的 C# 專案（Godot 會自動產生 `.csproj`）。
 - GDGL 的專案參考或組件。
 
-若 GDGL 尚未發布成 NuGet 套件，可以把它放在專案外部，並加入專案參考：
+除了透過 NuGet 安裝 `GDGL`（`v0.1.0`）套件外，若需要直接使用原始碼，也可以把專案放在外部並加入專案參考：
 
 ```xml
 <ItemGroup>

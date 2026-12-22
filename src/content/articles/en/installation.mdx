@@ -1,6 +1,6 @@
 ---
 title: 'Installation: create your first GDGL runtime'
-description: Start with the .NET SDK, create a console project, install GDGL, and run a minimal script. Includes the project-reference fallback for when the NuGet package is not published yet.
+description: Start with the .NET SDK, create a console project, install GDGL v0.1.0, and run a minimal script. Also covers using a local project reference from source.
 pubDate: 2026-11-08
 updatedDate: 2026-12-09
 author: NGUST Project Team
@@ -47,11 +47,11 @@ cd GdglDemo
 The package ID is `GDGL`. If NuGet is reachable:
 
 ```bash
-dotnet add package GDGL --version 1.0.0
+dotnet add package GDGL --version 0.1.0
 ```
 
-<Callout type="warning" title="If the package is not published yet">
-If no GDGL version is available on NuGet, use a project reference instead. Clone the [GDGL repository](https://github.com/NGUST-Project-Team/GDGL), then add the reference:
+<Callout type="note" title="Using a project reference from source">
+If you want to run against the latest source or modify the core, you can use a project reference instead. Clone the [GDGL repository](https://github.com/NGUST-Project-Team/GDGL), then add the reference:
 
 ```bash
 git clone https://github.com/NGUST-Project-Team/GDGL.git
@@ -136,7 +136,7 @@ Confirm the SDK is installed and `dotnet` is on your PATH. Restart your editor a
 
 ### The GDGL package cannot be found
 
-The package may not be published yet, or the version may differ. Use the project reference above.
+Make sure your NuGet source is enabled and the version number is valid (the current release is `0.1.0`), or use the project reference above.
 
 ### Nothing is printed
 

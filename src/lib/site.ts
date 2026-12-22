@@ -4,7 +4,7 @@ export const site = {
   github: 'https://github.com/NGUST-Project-Team/GDGL',
   docs: 'https://github.com/NGUST-Project-Team/GDGL/tree/main/docs',
   issues: 'https://github.com/NGUST-Project-Team/GDGL/issues',
-  license: 'MIT',
+  license: 'Apache-2.0',
   author: 'NGUST Project Team',
 } as const;
 

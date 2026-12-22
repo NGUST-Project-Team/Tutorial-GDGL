@@ -1,6 +1,6 @@
 ---
 title: 安裝與設定：建立第一個 GDGL 執行環境
-description: 從 .NET SDK 開始，建立 Console 專案、安裝 GDGL，並執行一段最簡單的腳本。本文也說明套件尚未發布時可用的專案參考做法。
+description: 從 .NET SDK 開始，建立 Console 專案、安裝 GDGL v0.1.0，並執行一段最簡單的腳本。本文也說明使用原始碼專案參考的做法。
 pubDate: 2026-11-08
 updatedDate: 2026-12-09
 author: NGUST Project Team
@@ -47,11 +47,11 @@ cd GdglDemo
 GDGL 的套件識別碼是 `GDGL`。若你的環境可以連線到 NuGet：
 
 ```bash
-dotnet add package GDGL --version 1.0.0
+dotnet add package GDGL --version 0.1.0
 ```
 
-<Callout type="warning" title="套件尚未發布時">
-如果 NuGet 上還沒有可用的 GDGL 版本，請改用專案參考：先 clone [GDGL 專案](https://github.com/NGUST-Project-Team/GDGL)，然後在 `GdglDemo.csproj` 加入參考。
+<Callout type="note" title="改用原始碼專案參考">
+如果想直接使用最新開發中的原始碼，或需要修改核心，也可以改用專案參考：先 clone [GDGL 專案](https://github.com/NGUST-Project-Team/GDGL)，然後在 `GdglDemo.csproj` 加入參考。
 
 ```bash
 git clone https://github.com/NGUST-Project-Team/GDGL.git
@@ -134,7 +134,7 @@ GDGL 不會自動讀取 `.gdgl` 檔案；你可以把腳本放在專案中的任
 
 ### 找不到 GDGL 套件
 
-代表套件尚未發布到 NuGet，或版本號不同。改用上面的專案參考即可。
+請確認 NuGet 來源已啟用且指定的版本號正確（目前最新版本為 `0.1.0`），或改用上面的專案參考。
 
 ### 指令沒有任何輸出
 
