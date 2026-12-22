@@ -18,7 +18,6 @@ import {
   relatedArticles,
   translationAlternates,
 } from '../../../lib/content';
-import { formatDate, readingTime } from '../../../lib/format';
 import { ogImage, site } from '../../../lib/site';
 
 export async function getStaticPaths() {
@@ -36,7 +35,6 @@ const { article } = Astro.props;
 const { Content, headings } = await render(article);
 const lang = article.data.locale as Locale;
 const t = useTranslations(lang);
-const dateLocale = lang;
 
 const articles = await getAllArticles();
 const orderedList = orderedArticlesForLocale(articles, lang);
@@ -85,7 +83,7 @@ const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth =
 >
   <script slot="head" type="application/ld+json" set:html={structuredDataJson} />
 
-  <div class="container-page py-10 sm:py-14">
+  <div class="container-docs py-10 sm:py-14">
     <Breadcrumbs
       items={[
         { label: t('nav.home'), href: href(lang) },
@@ -96,8 +94,10 @@ const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth =
 
     <div
       class:list={[
-        'mt-8 grid gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-10',
-        hasToc && 'xl:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]',
+        'mt-8 grid gap-8 lg:gap-10 xl:gap-12',
+        hasToc
+          ? 'lg:grid-cols-[15.5rem_minmax(0,1fr)_14.5rem] xl:grid-cols-[16.5rem_minmax(0,1fr)_15.5rem]'
+          : 'lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-cols-[16.5rem_minmax(0,1fr)]',
       ]}
     >
       <ArticleSidebar locale={lang} articles={orderedList} currentId={article.id} />
@@ -108,17 +108,6 @@ const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth =
             <span class="chip border-accent/30 bg-accent-soft text-accent-strong">
               {categoryLabel(lang, article.data.category)}
             </span>
-            <time datetime={article.data.pubDate.toISOString()}>
-              {t('common.published')} {formatDate(article.data.pubDate, dateLocale)}
-            </time>
-            {article.data.updatedDate && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{t('articles.updated')} {formatDate(article.data.updatedDate, dateLocale)}</span>
-              </>
-            )}
-            <span aria-hidden="true">·</span>
-            <span>{t('common.minRead', { minutes: readingTime(article.body, lang) })}</span>
           </div>
 
           <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -151,7 +140,7 @@ const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth =
 
         {
           hasToc && (
-            <details class="card mt-8 p-4 xl:hidden">
+            <details class="card mt-8 p-4 lg:hidden">
               <summary class="flex items-center justify-between text-sm font-semibold">
                 {t('articles.tableOfContents')}
                 <Icon name="chevron-down" class="size-4 text-muted" />
@@ -216,8 +205,8 @@ const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth =
 
       {
         hasToc && (
-          <aside class="hidden xl:block">
-            <div class="sticky top-24">
+          <aside class="hidden lg:block">
+            <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
               <div class="card p-4">
                 <Toc headings={headings} title={t('articles.tableOfContents')} />
               </div>

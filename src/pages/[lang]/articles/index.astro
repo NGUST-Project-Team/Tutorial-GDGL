@@ -32,7 +32,7 @@ const alternates = simpleAlternates((locale) => href(locale, 'articles'));
   canonicalPath={href(lang, 'articles')}
   alternates={alternates}
 >
-  <div class="container-page py-10 sm:py-14">
+  <div class="container-docs py-10 sm:py-14">
     <Breadcrumbs
       items={[
         { label: t('nav.home'), href: href(lang) },
@@ -40,7 +40,7 @@ const alternates = simpleAlternates((locale) => href(locale, 'articles'));
       ]}
     />
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+    <div class="mt-8 grid gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-10 xl:gap-12">
       <ArticleSidebar locale={lang} articles={list} />
 
       <div class="min-w-0">
@@ -55,7 +55,7 @@ const alternates = simpleAlternates((locale) => href(locale, 'articles'));
 
         {
           list.length > 0 ? (
-            <div class="mt-8 grid gap-5 md:grid-cols-2">
+            <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {list.map((article: Article) => (
                 <ArticleCard article={article} locale={lang} />
               ))}

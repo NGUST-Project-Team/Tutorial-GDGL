@@ -14,16 +14,11 @@ interface Props {
 const { locale, articles, currentId } = Astro.props;
 const t = useTranslations(locale);
 
-const numberedArticles = articles.map((article, index) => ({
-  article,
-  step: String(index + 1).padStart(2, '0'),
-}));
-
 const groups = articleCategories
   .map((category) => ({
     category,
     label: categoryLabel(locale, category),
-    items: numberedArticles.filter(({ article }) => article.data.category === category),
+    items: articles.filter((article) => article.data.category === category),
   }))
   .filter((group) => group.items.length > 0);
 ---
@@ -42,14 +37,13 @@ const groups = articleCategories
         href={href(locale, 'articles')}
         aria-current={!currentId ? 'page' : undefined}
         class:list={[
-          'flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
+          'block rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
           !currentId
             ? 'bg-accent-soft text-accent-strong font-semibold'
             : 'text-muted hover:bg-surface-2 hover:text-ink',
         ]}
       >
-        <span>{t('articles.all')}</span>
-        <span class="text-xs opacity-70">{articles.length}</span>
+        {t('articles.all')}
       </a>
       {
         groups.map((group) => (
@@ -58,7 +52,7 @@ const groups = articleCategories
               {group.label}
             </p>
             <ul class="mt-1.5 space-y-1">
-              {group.items.map(({ article, step }) => {
+              {group.items.map((article) => {
                 const active = article.id === currentId;
                 return (
                   <li>
@@ -66,14 +60,13 @@ const groups = articleCategories
                       href={articlePath(article)}
                       aria-current={active ? 'page' : undefined}
                       class:list={[
-                        'flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-sm leading-snug transition-colors',
+                        'block rounded-lg px-2.5 py-2 text-sm leading-snug transition-colors',
                         active
                           ? 'bg-accent-soft font-semibold text-accent-strong'
                           : 'text-ink/80 hover:bg-surface-2 hover:text-ink',
                       ]}
                     >
-                      <span class="mt-0.5 shrink-0 font-mono text-[0.7rem] text-muted">{step}</span>
-                      <span>{article.data.title}</span>
+                      {article.data.title}
                     </a>
                   </li>
                 );
@@ -89,7 +82,7 @@ const groups = articleCategories
 <aside class="hidden lg:block" aria-label={t('articles.sidebarTitle')}>
   <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
     <nav class="card p-4" aria-label={t('articles.sidebarTitle')}>
-      <div class="flex items-center justify-between border-b border-line pb-3">
+      <div class="border-b border-line pb-3">
         <a
           href={href(locale, 'articles')}
           aria-current={!currentId ? 'page' : undefined}
@@ -101,7 +94,6 @@ const groups = articleCategories
           <Icon name="book" class="size-3.5" />
           {t('articles.sidebarTitle')}
         </a>
-        <span class="font-mono text-[0.7rem] text-muted">{articles.length}</span>
       </div>
 
       <div class="mt-4 space-y-5">
@@ -112,7 +104,7 @@ const groups = articleCategories
                 {group.label}
               </p>
               <ul class="mt-1.5 space-y-0.5">
-                {group.items.map(({ article, step }) => {
+                {group.items.map((article) => {
                   const active = article.id === currentId;
                   return (
                     <li>
@@ -120,21 +112,13 @@ const groups = articleCategories
                         href={articlePath(article)}
                         aria-current={active ? 'page' : undefined}
                         class:list={[
-                          'flex items-start gap-2.5 rounded-lg border-l-2 px-2.5 py-2 text-[0.84rem] leading-snug transition-colors',
+                          'block rounded-lg border-l-2 px-2.5 py-2 text-[0.84rem] leading-snug transition-colors',
                           active
                             ? 'border-accent bg-accent-soft font-semibold text-accent-strong'
                             : 'border-transparent text-ink/80 hover:border-line-strong hover:bg-surface-2 hover:text-ink',
                         ]}
                       >
-                        <span
-                          class:list={[
-                            'mt-0.5 shrink-0 font-mono text-[0.68rem]',
-                            active ? 'text-accent-strong' : 'text-muted',
-                          ]}
-                        >
-                          {step}
-                        </span>
-                        <span>{article.data.title}</span>
+                        {article.data.title}
                       </a>
                     </li>
                   );
