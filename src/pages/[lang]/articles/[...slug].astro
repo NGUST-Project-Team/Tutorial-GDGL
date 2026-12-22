@@ -128,17 +128,13 @@ const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth =
             {article.data.description}
           </p>
 
-          <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-            <span class="inline-flex items-center gap-1.5">
-              <Icon name="book" class="size-4" />
-              {t('common.author')}：{article.data.author}
-            </span>
-            {article.data.draft && (
+          {article.data.draft && (
+            <div class="mt-4 text-xs">
               <span class="rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-600 dark:text-amber-400">
                 Draft
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
           {
             article.data.tags.length > 0 && (

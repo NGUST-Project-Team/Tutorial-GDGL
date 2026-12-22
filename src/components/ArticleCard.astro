@@ -3,7 +3,6 @@ import type { Locale } from '../i18n/config';
 import { categoryLabel, tagLabel } from '../i18n/taxonomy';
 import { useTranslations } from '../i18n/ui';
 import { articlePath, type Article } from '../lib/content';
-import { formatDate, readingTime } from '../lib/format';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -39,12 +38,6 @@ const tags = data.tags.slice(0, compact ? 2 : 3);
     <span class="chip">
       {categoryLabel(locale, data.category)}
     </span>
-    <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, locale)}</time>
-    {data.featured && !featured && (
-      <span class="inline-flex items-center gap-1 text-accent-strong">
-        <Icon name="sparkles" class="size-3.5" />
-      </span>
-    )}
   </div>
 
   <h3 class:list={['relative mt-3 font-bold leading-snug tracking-tight', featured ? 'text-xl sm:text-2xl' : compact ? 'text-base' : 'text-lg']}>
@@ -71,11 +64,7 @@ const tags = data.tags.slice(0, compact ? 2 : 3);
     )
   }
 
-  <div class="relative mt-auto flex items-center justify-between gap-3 pt-5 text-xs text-muted">
-    <span class="inline-flex items-center gap-1.5">
-      <Icon name="book" class={compact ? 'size-3.5' : 'size-4'} />
-      {t('common.minRead', { minutes: readingTime(article.body, locale) })}
-    </span>
+  <div class="relative mt-auto flex items-center justify-end gap-3 pt-5 text-xs text-muted">
     <span class="inline-flex items-center gap-1 font-semibold text-ink/70 transition-colors group-hover:text-accent-strong">
       {t('common.readMore')}
       <Icon name="arrow-right" class="size-3.5 transition-transform group-hover:translate-x-0.5" />
